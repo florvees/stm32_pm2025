@@ -1,11 +1,7 @@
-cmake_minimum_required(VERSION 3.14)
+cmake_minimum_required(VERSION 3.5)
 
-set(CMAKE_SYSTEM_NAME Generic)
-set(CMAKE_SYSTEM_PROCESSOR arm)
-
-unset(CMAKE_C_STANDARD_LIBRARIES CACHE)
-unset(CMAKE_CXX_STANDARD_LIBRARIES CACHE)
-
+# Disable compiler checking
+# Otherwise it will fall with `reference to _exit() not found` error
 set(CMAKE_C_COMPILER_WORKS 1)
 set(CMAKE_CXX_COMPILER_WORKS 1)
 
@@ -50,17 +46,14 @@ add_definitions(-DSTM32F10X_MD)
 
 include_directories(cmsis)
 include_directories(stm32)
-include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 
 set(SOURCE_FILES
-    stm32/startup/startup_stm32f10x_md.c
+    stm32/startup/startup_stm32f10x_md.c # Choose startup file for your MCU
     stm32/system_stm32f10x.c
     syscalls/syscalls.c
-    spi1.c
-    ssd1306.c
-    main.c)
+    lab_05/main.c)
 
-file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/.gdbinit DESTINATION ${EXECUTABLE_OUTPUT_PATH})
+# file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/.gdbinit DESTINATION ${EXECUTABLE_OUTPUT_PATH})
 
 add_executable(${TARGET_NAME} ${SOURCE_FILES})
 
@@ -73,7 +66,7 @@ add_custom_command(OUTPUT ${BIN_TARGET}
                     COMMAND ${OBJCOPY} -O binary ${ELF_TARGET} ${BIN_TARGET}
                     DEPENDS ${ELF_TARGET} ${PROJECT_NAME})
 
-add_custom_target(bin DEPENDS ${BIN_TARGET})
+add_custom_target(bin ALL DEPENDS ${BIN_TARGET})
 
 add_custom_command(OUTPUT ${HEX_TARGET}
                     COMMAND ${OBJCOPY} -O ihex ${ELF_TARGET} ${HEX_TARGET}
